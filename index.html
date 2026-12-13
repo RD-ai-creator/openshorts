@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>OpenShorts | Motion captions</title>
+<style>
+*{box-sizing:border-box}body{background:#12141a;color:white;font:16px system-ui;margin:5vh auto;padding:0 6%;max-width:900px}main{display:grid;grid-template-columns:1fr 1fr;gap:32px;align-items:center}canvas{width:100%;border-radius:18px}b,a{color:#caff63}textarea,button{width:100%;border:0;border-radius:12px;padding:14px;font:inherit;margin:10px 0}textarea{background:#252933;color:white;line-height:1.55}button{background:#caff63;font-weight:bold;color:#111;cursor:pointer}button:disabled{opacity:.55}p{color:#bcc2cc} @media(max-width:600px){main{display:flex;flex-direction:column;gap:8px}canvas{width:45%}body{margin:16px auto}h1{margin:5px 0}}
+</style>
+<main><canvas width="720" height="1280" aria-label="Animated vertical preview"></canvas>
+<section><b>● OPENSHORTS / 0.1</b><h1>Motion captions</h1>
+<label for="script">One line per scene · 2 seconds each</label>
+<textarea id="script" rows="4" maxlength="500">Bro said he was five minutes away.
+I checked his location.
+He was still in bed.</textarea>
+<button>Export video</button><a hidden>Save video</a><p role="status">Silent · 720 × 1280 · Keep this tab open during export.</p></section></main>
+<script>
+const $=s=>document.querySelector(s), canvas=$('canvas'), ctx=canvas.getContext('2d'),
+input=$('textarea'), button=$('button'), link=$('a'), statusText=$('p');
+let scenes=[],start=0, recorder;
+function update(){
+ scenes=input.value.split('\n').map(s=>s.trim()).filter(Boolean);
+ start=performance.now();button.disabled=!scenes.length;link.hidden=true;
+}
+input.oninput=update;update();
+function draw(now){
+ const t=Math.max(0,now-start)/2000, i=Math.floor(t)%scenes.length, phase=t%1;
+ ctx.fillStyle='#20242e';ctx.fillRect(0,0,720,1280);
+ if(!scenes.length)return;
+ ctx.fillStyle='#caff63';ctx.textAlign='left';ctx.font='bold 30px sans-serif';
+ ctx.fillText(String(i+1).padStart(2,'0')+'   /   '+scenes.length,60,130);
+ ctx.fillRect(60,1120,600*(i+phase)/scenes.length,9);
+ ctx.beginPath();ctx.arc(360,410,142+15*Math.sin(phase*Math.PI*2),0,Math.PI*2);ctx.fill();
+ ctx.fillStyle='#15171e';
+ for(const x of [310,410])ctx.fillRect(x+22*Math.sin(t*4),375,18,phase>.88?5:48);
+ ctx.font='bold 72px sans-serif';ctx.textAlign='center';
+ const lines=[''];
+ for(const word of scenes[i].split(/\s+/)){
+ const candidate=(lines.at(-1)+' '+word).trim();
+ if(lines.at(-1)&&ctx.measureText(candidate).width>600)lines.push(word);
+ else lines[lines.length-1]=candidate;
+ }
+ const step=Math.min(84,440/lines.length);
+ ctx.font='bold '+step*.86+'px sans-serif';
+ lines.forEach((s,j)=>{ctx.fillStyle=j===lines.length-1?'#caff63':'white';
+ ctx.fillText(s,360,832+(j-(lines.length-1)/2)*step+38*Math.exp(-phase*18),600)});
+}
+function tick(now){
+ if(recorder?.state==='recording'&&now-start>=2000*scenes.length)recorder.stop();
+ draw(now);requestAnimationFrame(tick);
+}
+requestAnimationFrame(tick);
+button.onclick=()=>{
+ let stream;
+ function reset(){stream?.getTracks().forEach(track=>track.stop());input.disabled=button.disabled=false}
+ try{
+ const mimeType=['video/mp4','video/webm'].find(t=>MediaRecorder.isTypeSupported(t));
+ if(!mimeType)throw Error();
+ stream=canvas.captureStream(30);
+ recorder=new MediaRecorder(stream,{mimeType});
+ const chunks=[];
+ recorder.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
+ recorder.onerror=()=>{reset();statusText.textContent='Export failed. Try another browser.'};
+ recorder.onstop=()=>{
+ reset();
+ if(!chunks.length){statusText.textContent='No video recorded.';return}
+ if(link.href)URL.revokeObjectURL(link.href);
+ link.href=URL.createObjectURL(new Blob(chunks,{type:mimeType}));
+ link.download='openshorts.'+mimeType.split('/')[1];link.hidden=false;
+ statusText.textContent='Ready · '+link.download;
+ };
+ update();input.disabled=button.disabled=true;draw(start);recorder.start();
+ statusText.textContent='Recording… Keep this tab visible.';
+ }catch{reset();statusText.textContent='Video recording unavailable. Try desktop Chrome.'}
+};
+</script></html>
