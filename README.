@@ -1,0 +1,79 @@
+# OpenShorts
+
+An open-source browser-based tool for creating short-form vertical videos through programmatic animation.
+
+## Live Demo
+
+[Launch OpenShorts](https://rd-ai-creator.github.io/openshorts/)
+
+## Overview
+
+OpenShorts aims to make automated video creation accessible to developers and content creators without requiring expensive video editing software.
+
+The project is currently in early development.
+
+## Current Features
+
+- Animated text scenes
+- Real-time video preview
+- Vertical 9:16 aspect ratio
+- Automatic scene transitions
+- Browser-based video recording
+- Local processing
+- No API keys required
+
+## Getting Started
+
+Clone the repository:
+
+```bash
+git clone https://github.com/RD-ai-creator/openshorts.git
+cd openshorts
+```
+
+Open index.html in your browser.
+
+## Usage
+
+1. Enter your script.
+2. Write one scene per line.
+3. Preview the animation.
+4. Select Export Video.
+5. Save the generated video.
+
+## Technical Specifications
+
+| Feature | Specification |
+|---------|---------------|
+| Resolution | 720x1280 |
+| Target FPS | 30 |
+| Aspect Ratio | 9:16 |
+| Rendering | HTML5 Canvas |
+| Language | JavaScript |
+| Export | MP4 or WebM, browser-dependent |
+
+## Roadmap
+
+- [ ] Custom animation templates
+- [ ] Stick figure animation engine
+- [ ] React and Remotion integration
+- [ ] Three.js rendering
+- [ ] Audio synchronization
+- [ ] AI-assisted script generation
+- [ ] Full HD video export
+- [ ] 60 FPS rendering
+- [ ] Automated testing
+
+## Contributing
+
+Contributions, bug reports and feature requests are welcome.
+
+Please open an issue before submitting major changes.
+
+## Maintainer
+
+RD-ai-creator
+
+## License
+
+This project is distributed under the MIT License.
